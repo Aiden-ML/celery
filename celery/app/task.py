@@ -31,7 +31,7 @@ _UNSET = object()
 
 #: extracts attributes related to publishing a message from an object.
 extract_exec_options = mattrgetter(
-    'queue', 'routing_key', 'exchange', 'priority', 'expires',
+    'queue', 'routing_key', 'exchange', 'priority', 'expires', 'reply_to',
     'serializer', 'delivery_mode', 'compression', 'time_limit',
     'soft_time_limit', 'immediate', 'mandatory',  # imm+man is deprecated
 )

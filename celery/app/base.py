@@ -1043,7 +1043,7 @@ class Celery:
                   publisher=None, link=None, link_error=None,
                   add_to_parent=True, group_id=None, group_index=None,
                   retries=0, chord=None,
-                  reply_to=None, time_limit=_OMITTED, soft_time_limit=_OMITTED,
+                  reply_to=_OMITTED, time_limit=_OMITTED, soft_time_limit=_OMITTED,
                   root_id=None, parent_id=None, route_name=None,
                   shadow=None, chain=None, task_type=None, replaced_task_nesting=0, **options):
         """Send task by name.
@@ -1108,6 +1108,10 @@ class Celery:
         # errors; use the task-level value as fallback only when the caller
         # omitted the explicit argument.  An explicit ``None`` clears
         # any task-level default merged into ``options``.
+        if reply_to is _OMITTED:
+            reply_to = options.pop('reply_to', None)
+        else:
+            options.pop('reply_to', None)
         if time_limit is _OMITTED:
             time_limit = options.pop('time_limit', None)
         else:

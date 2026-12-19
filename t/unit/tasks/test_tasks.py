@@ -1135,6 +1135,7 @@ class test_tasks(TasksCase):
                                                    priority=ANY,
                                                    producer=ANY,
                                                    queue=ANY,
+                                                   reply_to=None,
                                                    result_cls=ANY,
                                                    routing_key=ANY,
                                                    serializer=ANY,
@@ -1752,6 +1753,7 @@ class test_tasks(TasksCase):
                                                    priority=42,
                                                    producer=ANY,
                                                    queue=ANY,
+                                                   reply_to=None,
                                                    result_cls=ANY,
                                                    routing_key=ANY,
                                                    serializer=ANY,
@@ -1776,6 +1778,7 @@ class test_tasks(TasksCase):
                                                    priority=66,
                                                    producer=ANY,
                                                    queue=ANY,
+                                                   reply_to=None,
                                                    result_cls=ANY,
                                                    routing_key=ANY,
                                                    serializer=ANY,
@@ -1800,6 +1803,7 @@ class test_tasks(TasksCase):
                                                    priority=10,
                                                    producer=ANY,
                                                    queue=ANY,
+                                                   reply_to=None,
                                                    result_cls=ANY,
                                                    routing_key=ANY,
                                                    serializer=ANY,
@@ -2122,6 +2126,7 @@ class test_apply_async(TasksCase):
             priority=ANY,
             producer=ANY,
             queue=ANY,
+            reply_to=None,
             result_cls=ANY,
             routing_key=ANY,
             serializer=ANY,
@@ -2180,6 +2185,24 @@ class test_apply_async(TasksCase):
                 *expected_args,
                 **expected_kwargs
             )
+
+    def test_task_reply_to(self):
+        @self.app.task(shared=False, reply_to='reports')
+        def report():
+            pass
+
+        with patch.object(self.app.amqp, 'send_task_message') as send:
+            report.delay()
+            report.apply_async(reply_to='other')
+            report.apply_async(reply_to=None)
+            self.app.send_task(report.name)
+            self.app.send_task(report.name, reply_to='override')
+            self.app.send_task(report.name, reply_to=None)
+
+        assert [call.args[2].properties['reply_to'] for call in send.call_args_list] == [
+            'reports', 'other', self.app.thread_oid,
+            'reports', 'override', self.app.thread_oid,
+        ]
 
     def test_task_with_zero_priority(self):
         self.mytask.priority = 0
